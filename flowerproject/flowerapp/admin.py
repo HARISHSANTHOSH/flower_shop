@@ -58,3 +58,27 @@ class CartAdmin(admin.ModelAdmin):
 class CartItemAdmin(admin.ModelAdmin):
     list_display = ['cart', 'flower', 'quantity']
 
+
+
+@admin.register(models.WhatsAppNotification)
+class WhatsAppNotificationAdmin(admin.ModelAdmin):
+    list_display = (
+        "order",
+        "message_id",
+        "status",
+        "created_at",
+        "delivered_at",
+        "read_at",
+    )
+
+    list_filter = ("status",)
+    search_fields = ("message_id", "order__id")
+    readonly_fields = (
+        "message_id",
+        "status",
+        "delivered_at",
+        "read_at",
+        "error_code",
+        "error_message",
+    )
+
