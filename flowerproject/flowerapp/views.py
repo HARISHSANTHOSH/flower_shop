@@ -371,6 +371,8 @@ class BuyNowAPIView(APIView):
 
         try:
             with transaction.atomic():
+                print("DEBUG 1: BUY NOW REQUEST STARTED", flush=True)
+                logger.info("BUY NOW: Starting order creation")
                 # 1. Lock every flower row in id order
                 flowers = list(
                     models.Flower.objects.select_for_update()
@@ -416,30 +418,37 @@ class BuyNowAPIView(APIView):
                     total_amount=total,
                     idempotency_key=idempotency_key,
                 )
+                print("DEBUG 4: ORDER CREATED", order.id, flush=True)
                 models.OrderItem.objects.bulk_create([
                     models.OrderItem(
                         order=order, flower=f,
                         quantity=flower_counts[f.id], unit_price=f.price
                     ) for f in flowers
                 ])
+                print("DEBUG 5: ORDER ITEMS CREATED", flush=True)
 
                 # 6. Deduct stock
                 for f in flowers:
                     models.Flower.objects.filter(id=f.id).update(
                         stock=F('stock') - flower_counts[f.id]
                     )
+                logger.info("BUY NOW: Order created: %s", order.id)
+                print("DEBUG 6: STOCK UPDATED", flush=True)
 
                 # 7. Remove only the ordered flowers from the cart
                 models.CartItem.objects.filter(
                     cart__customer=customer,
                     flower_id__in=flower_counts.keys()
                 ).delete()
+                print("DEBUG 7: CART UPDATED", flush=True)
 
                 # Runs only after a successful commit
                 transaction.on_commit(lambda: send_order_confirmation_email.delay(order.id))
+                print("DEBUG 8: EMAIL CALLBACK REGISTERED", flush=True)
                 transaction.on_commit(
                     lambda: send_whatsapp_order_notification.delay(order.id)
                 )
+                print("DEBUG 9: WHATSAPP CALLBACK REGISTERED", flush=True)
 
         except IntegrityError:
             # Safety net: the unique constraint stopped a duplicate

@@ -1,6 +1,6 @@
 from celery import shared_task
 from django.conf import settings
-from .models import Order
+from .models import Order, WhatsAppNotification
 import boto3
 import logging
 import requests
@@ -183,11 +183,6 @@ def send_email(to_email, subject, message):
 
 
 
-@shared_task(
-    bind=True,
-    max_retries=5,
-    default_retry_delay=30,
-)
 
 @shared_task(
     bind=True,
