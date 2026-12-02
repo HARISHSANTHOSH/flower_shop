@@ -1781,7 +1781,7 @@
 
     // This acts exactly like your Python 'if ENV == "local"' logic
     const API_BASE = isLocal 
-        ? "http://localhost:8000/flowerapp" 
+        ? "/flowerapp" 
         : "https://flowershop-production-3889.up.railway.app/flowerapp";
 
     console.log("Current API Base:", API_BASE);
@@ -2125,7 +2125,10 @@
     // ── Flowers ──────────────────────────────────
     async function fetchFlowers(page = 1) {
         currentPage = page; renderSkeletons();
-        const url = new URL(`${API_BASE}/api/v1/flowers/`);
+        const url = new URL(
+            `${API_BASE}/api/v1/flowers/`,
+            window.location.origin
+        );
         url.searchParams.set('page', page);
         if (filters.category) url.searchParams.set('category', filters.category);
         if (filters.price)    url.searchParams.set('price', filters.price);

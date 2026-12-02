@@ -368,7 +368,7 @@ body {
 <script>
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const API_BASE = isLocal
-        ? "http://localhost:8000/flowerapp"
+        ? "/flowerapp"
         : "https://flowershop-production-3889.up.railway.app/flowerapp";
 
     console.log("Current API Base:", API_BASE);
